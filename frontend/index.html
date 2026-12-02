@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <title>CineAPI | Catálogo de películas</title>
+  <style>
+    :root { --bg:#090d1b; --panel:#151d32; --stroke:#303c58; --text:#f3f5fc; --muted:#a9b5cc; --violet:#a78bfa; --pink:#ed78c1; }
+    * { box-sizing:border-box }
+    html { scroll-behavior:smooth }
+    body { margin:0; background:var(--bg); color:var(--text); font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    body::before { content:""; position:fixed; z-index:-1; inset:0; background:radial-gradient(circle at 86% -20%,#4c287c55,transparent 44%),radial-gradient(circle at 6% 30%,#123d6555,transparent 45%); }
+    .shell { width:min(1150px,calc(100% - 40px)); margin:auto }
+    header { border-bottom:1px solid #293552; background:#0c1226db; backdrop-filter:blur(15px); position:sticky; top:0; z-index:3 }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:15px; min-height:70px }
+    .brand { font-size:24px; font-weight:800; letter-spacing:-.6px; }
+    .brand span { color:var(--violet) }
+    a { color:inherit; text-decoration:none }
+    a.docs { background:#242143; border:1px solid #544a80; border-radius:11px; padding:9px 16px; font-weight:650 }
+    a.docs:hover { background:#393064 }
+    main { padding-bottom:45px }
+    .hero { margin:32px 0 25px; border:1px solid #40456d; background:linear-gradient(120deg,#1b2847,#291c41 70%,#141a33); border-radius:24px; min-height:298px; overflow:hidden; display:grid; grid-template-columns:1.4fr .9fr; box-shadow:0 20px 60px #0004 }
+    .hero-body { padding:39px 44px; display:flex; flex-direction:column; justify-content:center }
+    .eyebrow { color:#ccabff; text-transform:uppercase; font-size:12px; font-weight:800; letter-spacing:2px }
+    h1 { line-height:1.1; font-size:clamp(36px,5vw,61px); letter-spacing:-2px; margin:12px 0 }
+    .hero p { max-width:580px; color:#cad3ea; margin:0 0 20px; }
+    .hero-meta { display:flex; align-items:center; gap:17px; flex-wrap:wrap }
+    .hero-meta b { color:#ffd675 }
+    .planet-scene { position:relative; background:radial-gradient(ellipse at 50% 48%,#5a5484 0%,#262c55 41%,#11172a 75%); overflow:hidden; min-height:255px }
+    .planet { position:absolute; width:185px; height:185px; border-radius:50%; left:50%; top:49%; transform:translate(-50%,-50%); background:radial-gradient(circle at 28% 22%,#d4c6aa,#8d7da4 37%,#343b65 73%,#111629); box-shadow:inset -16px -14px 35px #12152f,0 0 60px #b2a3dc45 }
+    .ring { position:absolute; border:11px solid #d6bc8a; width:322px; height:80px; left:50%; top:50%; transform:translate(-50%,-50%) rotate(-25deg); border-radius:50%; opacity:.67; box-shadow:0 0 28px #ecd0a744; }
+    .stars { position:absolute; inset:0; background-image:radial-gradient(white 1px,transparent 1.5px); background-size:37px 38px; opacity:.45 }
+    .section-title { display:flex; justify-content:space-between; align-items:center; gap:15px; margin:28px 0 13px }
+    h2 { margin:0; letter-spacing:-.5px; font-size:22px }
+    .count { color:var(--muted); font-size:13px }
+    .panel { border:1px solid var(--stroke); border-radius:18px; background:linear-gradient(145deg,#162139,#11192c); padding:23px }
+    .toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:end }
+    .field { display:flex; flex-direction:column; gap:6px; flex:1 1 170px; min-width:0 }
+    label { font-size:12px; font-weight:650; color:#c3cbe0 }
+    input,textarea { min-width:0; width:100%; border:1px solid #42506e; background:#0b1121; color:var(--text); font:inherit; outline:none; border-radius:10px; padding:11px 12px }
+    textarea { resize:vertical; min-height:82px }
+    input:focus,textarea:focus { border-color:#b29aff; box-shadow:0 0 0 3px #8262cf25 }
+    button { cursor:pointer; border:0; border-radius:10px; padding:12px 16px; color:#fff; background:#7257d7; font-weight:700; font:inherit; white-space:nowrap }
+    button:hover { filter:brightness(1.17) }
+    button.secondary { background:#24304e; border:1px solid #465277 }
+    button.danger { background:#8f365b }
+    .grid { margin-top:18px; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:15px }
+    .movie { text-align:left; cursor:pointer; border:1px solid #324261; overflow:hidden; border-radius:16px; background:#151f36; transition:transform .2s,border-color .2s; min-width:0 }
+    .movie:hover { transform:translateY(-4px); border-color:#9c80d9 }
+    .movie.selected { border:2px solid #b698ff }
+    .art { display:flex; justify-content:center; align-items:center; min-height:190px; font-size:66px; background:linear-gradient(140deg,#40345d,#151f42); position:relative }
+    .art.art-2 { background:linear-gradient(140deg,#236c8a,#132c51) }
+    .art.art-3 { background:linear-gradient(140deg,#944760,#442943) }
+    .art.art-4 { background:linear-gradient(140deg,#416e46,#1f392e) }
+    .art.art-5 { background:linear-gradient(140deg,#47475b,#16141f) }
+    .art.art-0 { background:linear-gradient(140deg,#58488c,#172843) }
+    .art::after { content:"CINEAPI"; font-size:10px; font-weight:800; letter-spacing:3px; color:#ffffff99; position:absolute; bottom:12px }
+    .movie-body { padding:14px }
+    .movie h3 { margin:0 0 6px; font-size:16px; line-height:1.3 }
+    .movie small { color:var(--muted) }
+    .movie .rating { color:#f9ca75; font-size:13px; margin:8px 0 }
+    .movie p { color:#c1cce0; font-size:12px; margin:0; line-height:1.5; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden }
+    .formgrid { display:grid; grid-template-columns:100px 1fr 130px 120px 170px; gap:11px }
+    .formgrid .span { grid-column:1/-1 }
+    .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:15px }
+    .codebox { background:#080f1e; border:1px solid #30405b; color:#98f0bc; padding:16px; border-radius:12px; min-height:92px; white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace }
+    .message { min-height:24px; margin:8px 0; color:#9ce7c9; font-size:13px }
+    .message.error { color:#ff9ea8 }
+    footer { color:#8998b8; text-align:center; font-size:13px; padding:0 0 25px }
+    @media(max-width:920px){ .grid{grid-template-columns:repeat(3,minmax(0,1fr))} .formgrid{grid-template-columns:1fr 1fr} .formgrid .span{grid-column:1/-1} }
+    @media(max-width:620px){ .shell{width:calc(100% - 24px)}.hero{grid-template-columns:1fr}.hero-body{padding:28px 25px}.planet-scene{min-height:165px}.planet{width:135px;height:135px}.ring{width:255px;height:65px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:15px}.formgrid{grid-template-columns:1fr}.toolbar button{width:100%} }
+  </style>
+</head>
+<body>
+<header><div class="shell topbar"><a href="/" class="brand">🎬 Cine<span>API</span></a><a class="docs" href="https://aprendiendo-fastapi.onrender.com/docs" target="_blank" rel="noopener noreferrer">📘 Abrir Swagger /docs</a></div></header>
+<main class="shell">
+  <section class="hero" aria-label="Película destacada">
+    <div class="hero-body"><div class="eyebrow">Película destacada · Ciencia ficción</div><h1>INTERESTELAR</h1><p>Explora el espacio y descubre una historia sobre el tiempo, la familia y el futuro de la humanidad.</p><div class="hero-meta"><b>★ 8.7 / 10</b><span>2014</span><span>Christopher Nolan</span></div></div>
+    <div class="planet-scene" aria-hidden="true"><div class="stars"></div><div class="ring"></div><div class="planet"></div></div>
+  </section>
+
+  <section id="loginPanel" class="panel" style="margin:22px 0">
+    <div class="section-title" style="margin-top:0"><h2>🔐 Iniciar sesión</h2><span class="count">Autenticación JWT</span></div>
+    <p style="color:#b5c2df;margin-top:0">Inicia sesión para consultar y administrar el catálogo de películas.</p>
+    <form id="loginForm" onsubmit="login(event)">
+      <div class="toolbar">
+        <div class="field"><label for="username">Usuario</label><input id="username" autocomplete="username" required value="admin"></div>
+        <div class="field"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" required value="123456"></div>
+        <button type="submit">Entrar</button>
+      </div>
+    </form>
+    <p id="loginMessage" class="message" role="status"></p>
+  </section>
+  <section id="sessionPanel" class="panel" style="display:none;margin:22px 0">
+    <div class="toolbar" style="align-items:center">
+      <div class="field"><strong id="sessionLabel">Sesión iniciada</strong><span class="count">Token JWT activo en esta pestaña</span></div>
+      <button class="secondary" type="button" onclick="logout()">Cerrar sesión</button>
+    </div>
+  </section>
+  <div id="appContent" hidden>
+  <div class="section-title"><h2>🍿 Catálogo de películas</h2><span id="count" class="count">Cargando…</span></div>
+  <section class="panel">
+    <div class="toolbar">
+      <button type="button" onclick="loadMovies('/movies')">Todas las películas</button>
+      <div class="field"><label for="searchId">Buscar por ID</label><input id="searchId" type="number" min="1" value="3"></div>
+      <button class="secondary" type="button" onclick="searchById()">Buscar ID</button>
+      <div class="field"><label for="searchCategory">Filtrar categoría</label><input id="searchCategory" type="text" value="Ciencia ficcion"></div>
+      <button class="secondary" type="button" onclick="searchByCategory()">Filtrar</button>
+    </div>
+    <div id="movieGrid" class="grid" aria-live="polite"></div>
+    <p id="empty" style="display:none;color:#b4c1d8">No se encontraron películas con esos criterios.</p>
+  </section>
+
+  <div class="section-title"><h2>🛠️ Administrar películas</h2><span class="count">POST · PUT · DELETE</span></div>
+  <section class="panel">
+    <p style="color:#b5c2df;margin-top:0">Haz clic en una tarjeta para completar el formulario, o escribe un ID nuevo para crear otra película.</p>
+    <form id="movieForm" onsubmit="return false">
+      <div class="formgrid">
+        <div class="field"><label for="id">ID</label><input id="id" type="number" min="1" required value="6"></div>
+        <div class="field"><label for="title">Título</label><input id="title" maxlength="60" required value="Spider-Man: Un nuevo universo"></div>
+        <div class="field"><label for="year">Año</label><input id="year" type="number" min="1888" max="2100" required value="2018"></div>
+        <div class="field"><label for="rating">Puntuación</label><input id="rating" type="number" min="1" max="10" step="0.1" required value="8.4"></div>
+        <div class="field"><label for="category">Categoría</label><input id="category" maxlength="15" required value="Animacion"></div>
+        <div class="field span"><label for="overview">Sinopsis</label><textarea id="overview" maxlength="60" required>Un joven descubre que puede ser un héroe en otro universo.</textarea></div>
+      </div>
+      <div class="actions">
+        <button type="button" onclick="createMovie()">＋ Crear (POST)</button>
+        <button class="secondary" type="button" onclick="updateMovie()">✎ Actualizar (PUT)</button>
+        <button class="danger" type="button" onclick="deleteMovie()">✕ Eliminar (DELETE)</button>
+        <button class="secondary" type="button" onclick="resetForm()">Limpiar formulario</button>
+      </div>
+    </form>
+    <p id="message" class="message" role="status"></p>
+  </section>
+
+  <div class="section-title"><h2>🧾 Respuesta JSON</h2><span class="count">Datos devueltos por FastAPI</span></div>
+  <section class="panel"><pre id="response" class="codebox">Consultando el servidor…</pre></section>
+</div>
+</main>
+<footer>Arquitectura Web · Práctica FastAPI · Datos consultados desde la API desplegada en Render</footer>
+<script>
+  const API_BASE_URL = 'https://aprendiendo-fastapi.onrender.com';
+  const $ = id => document.getElementById(id);
+  const icons = {"Interestelar":"🚀","Avatar":"🌌","Titanic":"🚢","Jurassic Park":"🦖","El Conjuro":"👻"};
+  let selectedId = null;
+  let authToken = sessionStorage.getItem('cineapi_token') || '';
+
+  function showSession(isLoggedIn, username='') {
+    $('loginPanel').style.display = isLoggedIn ? 'none' : 'block';
+    $('sessionPanel').style.display = isLoggedIn ? 'block' : 'none';
+    $('appContent').hidden = !isLoggedIn;
+    if (isLoggedIn) $('sessionLabel').textContent = 'Sesión iniciada: ' + username;
+    if (!isLoggedIn) {
+      $('count').textContent = 'Inicia sesión para consultar';
+      $('movieGrid').replaceChildren();
+      $('empty').style.display = 'none';
+    }
+  }
+
+  async function readResponse(response) {
+    const raw = await response.text();
+    let data = {};
+    if (raw) {
+      try { data = JSON.parse(raw); }
+      catch { data = { detail: raw }; }
+    }
+    if (!response.ok) {
+      const detail = typeof data.detail === 'string'
+        ? data.detail
+        : (data.message || 'Error en la solicitud (HTTP ' + response.status + ')');
+      throw new Error(detail);
+    }
+    $('response').textContent = JSON.stringify(data, null, 2);
+    return data;
+  }
+
+  async function callApi(path, options={}) {
+    if (!authToken) throw new Error('Inicia sesión para continuar.');
+    const headers = new Headers(options.headers || {});
+    headers.set('Authorization', 'Bearer ' + authToken);
+    const response = await fetch(API_BASE_URL + path, { ...options, headers });
+    return await readResponse(response);
+  }
+
+  async function login(event) {
+    if (event) event.preventDefault();
+    const username = $('username').value.trim();
+    const password = $('password').value;
+    if (!username || !password) {
+      $('loginMessage').textContent = 'Escribe tu usuario y contraseña.';
+      $('loginMessage').className = 'message error';
+      return;
+    }
+    $('loginMessage').textContent = 'Conectando con la API…';
+    $('loginMessage').className = 'message';
+    try {
+      const response = await fetch(API_BASE_URL + '/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await readResponse(response);
+      if (!data.token) throw new Error('La API no devolvió un token JWT.');
+      authToken = data.token;
+      sessionStorage.setItem('cineapi_token', authToken);
+      showSession(true, username);
+      $('loginMessage').textContent = '';
+      await loadMovies('/movies');
+      setMessage('Sesión iniciada correctamente. Token JWT enviado en las solicitudes.');
+    } catch (error) {
+      authToken = '';
+      sessionStorage.removeItem('cineapi_token');
+      $('loginMessage').textContent = error.message;
+      $('loginMessage').className = 'message error';
+      showSession(false);
+    }
+  }
+
+  function logout() {
+    authToken = '';
+    sessionStorage.removeItem('cineapi_token');
+    showSession(false);
+    $('response').textContent = 'Inicia sesión para consultar la API.';
+    setMessage('Sesión cerrada.');
+  }
+
+  function setMessage(text, error=false) {
+    $('message').textContent = text;
+    $('message').className = error ? 'message error' : 'message';
+  }
+
+  function renderMovies(items) {
+    const grid = $('movieGrid');
+    grid.replaceChildren();
+    $('count').textContent = items.length + (items.length===1 ? ' película' : ' películas');
+    $('empty').style.display = items.length ? 'none' : 'block';
+    items.forEach(movie => {
+      const card = document.createElement('article');
+      card.className = 'movie' + (movie.id === selectedId ? ' selected' : '');
+      card.tabIndex = 0;
+      card.setAttribute('role','button');
+      card.setAttribute('aria-label','Seleccionar '+movie.title);
+      const art = document.createElement('div');
+      art.className = 'art art-' + (movie.id % 6);
+      art.textContent = icons[movie.title] || '🎞️';
+      const body = document.createElement('div'); body.className='movie-body';
+      const h = document.createElement('h3'); h.textContent=movie.title;
+      const meta = document.createElement('small'); meta.textContent=movie.year+' · '+movie.category+' · ID '+movie.id;
+      const rating = document.createElement('div'); rating.className='rating'; rating.textContent='★ '+movie.rating+' / 10';
+      const p = document.createElement('p'); p.textContent=movie.overview;
+      body.append(h,meta,rating,p); card.append(art,body);
+      const select = () => {
+        fillForm(movie);
+        setMessage('Película seleccionada: '+movie.title);
+        document.querySelectorAll('.movie').forEach(el=>el.classList.remove('selected'));
+        card.classList.add('selected');
+      };
+      card.addEventListener('click',select);
+      card.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();select();}});
+      grid.append(card);
+    });
+  }
+
+  function fillForm(movie) {
+    selectedId = movie.id;
+    for (const key of ['id','title','year','rating','category','overview']) $(key).value=movie[key];
+  }
+
+  function resetForm() {
+    selectedId = null;
+    $('movieForm').reset();
+    $('id').value=6;
+    document.querySelectorAll('.movie').forEach(el=>el.classList.remove('selected'));
+    setMessage('Formulario listo. Para crear, el ID lo asigna automáticamente la base de datos.');
+  }
+
+  async function loadMovies(path='/movies') {
+    try {
+      const data = await callApi(path);
+      const items = Array.isArray(data) ? data : (data && data.id ? [data] : []);
+      renderMovies(items);
+      setMessage('Consulta GET realizada correctamente.');
+    } catch(e) {
+      renderMovies([]);
+      setMessage(e.message, true);
+    }
+  }
+
+  function searchById() {
+    const id = Number($('searchId').value);
+    if (!Number.isInteger(id) || id <= 0) return setMessage('Escribe un ID válido.',true);
+    loadMovies('/movies/'+id);
+  }
+
+  function searchByCategory() {
+    const category=$('searchCategory').value.trim();
+    if (!category) return setMessage('Escribe una categoría.',true);
+    loadMovies('/movies/?category='+encodeURIComponent(category));
+  }
+
+  function formData() {
+    return {
+      title:$('title').value.trim(),
+      overview:$('overview').value.trim(),
+      year:Number($('year').value),
+      rating:Number($('rating').value),
+      category:$('category').value.trim()
+    };
+  }
+
+  async function createMovie() {
+    if (!$('movieForm').reportValidity()) return;
+    try {
+      const result = await callApi('/movies',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(formData())
+      });
+      const movie = result.movie || {};
+      setMessage(result.message + (movie.id ? ' (ID '+movie.id+').' : '.'));
+      await loadMovies('/movies');
+    } catch(e) { setMessage(e.message,true); }
+  }
+
+  async function updateMovie() {
+    if (!$('movieForm').reportValidity()) return;
+    const id=Number($('id').value);
+    if (!Number.isInteger(id) || id <= 0) return setMessage('Selecciona o escribe un ID válido.',true);
+    try {
+      const result = await callApi('/movies/'+id,{
+        method:'PUT',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(formData())
+      });
+      setMessage(result.message || 'Película actualizada correctamente.');
+      await loadMovies('/movies');
+    } catch(e) { setMessage(e.message,true); }
+  }
+
+  async function deleteMovie() {
+    const id=Number($('id').value);
+    if (!Number.isInteger(id) || id <= 0) return setMessage('Escribe un ID válido.',true);
+    if (!confirm('¿Quieres eliminar la película con ID '+id+'?')) return;
+    try {
+      const result = await callApi('/movies/'+id,{method:'DELETE'});
+      setMessage(result.message || 'Película eliminada correctamente.');
+      selectedId=null;
+      await loadMovies('/movies');
+    } catch(e) { setMessage(e.message,true); }
+  }
+
+  showSession(Boolean(authToken), $('username').value || 'usuario');
+  if (authToken) loadMovies('/movies');
+  else $('response').textContent = 'Inicia sesión para consultar la API desplegada en Render.';
+</script>
+</body>
+</html>
