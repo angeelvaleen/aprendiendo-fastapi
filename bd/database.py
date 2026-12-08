@@ -1,11 +1,21 @@
+import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 
-sqlite_file_name = "./database.sqlite"
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "postgresql://neondb_owner:npg_n8gr2PMSqokc@ep-sparkling-butterfly-bemxtbjk-pooler.c-9.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+)
+
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+
+connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
 
 engine = create_engine(
-    "sqlite:///" + sqlite_file_name,
-    connect_args={"check_same_thread": False}
+    DATABASE_URL,
+    connect_args=connect_args,
+    pool_pre_ping=True
 )
 
 Session = sessionmaker(
