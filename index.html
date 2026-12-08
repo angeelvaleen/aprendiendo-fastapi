@@ -27,7 +27,7 @@
     .hero p { max-width:580px; color:#cad3ea; margin:0 0 20px; }
     .hero-meta { display:flex; align-items:center; gap:17px; flex-wrap:wrap }
     .hero-meta b { color:#ffd675 }
-    .planet-scene { position:relative; background:radial-gradient(ellipse at 50% 48%,#5a5484 0%,#262c55 41%,#11172a 75%); overflow:hidden; min-height:255px }
+    .planet-scene { position:relative; background:radial-gradient(ellipse at 50% 48%,#5a548400,#262c55 41%,#11172a 75%); overflow:hidden; min-height:255px }
     .planet { position:absolute; width:185px; height:185px; border-radius:50%; left:50%; top:49%; transform:translate(-50%,-50%); background:radial-gradient(circle at 28% 22%,#d4c6aa,#8d7da4 37%,#343b65 73%,#111629); box-shadow:inset -16px -14px 35px #12152f,0 0 60px #b2a3dc45 }
     .ring { position:absolute; border:11px solid #d6bc8a; width:322px; height:80px; left:50%; top:50%; transform:translate(-50%,-50%) rotate(-25deg); border-radius:50%; opacity:.67; box-shadow:0 0 28px #ecd0a744; }
     .stars { position:absolute; inset:0; background-image:radial-gradient(white 1px,transparent 1.5px); background-size:37px 38px; opacity:.45 }
@@ -73,7 +73,7 @@
   </style>
 </head>
 <body>
-<header><div class="shell topbar"><a href="/" class="brand">🎬 Cine<span>API</span></a><a class="docs" href="https://aprendiendo-fastapi-1.onrender.com/docs" target="_blank" rel="noopener noreferrer">📘 Abrir Swagger /docs</a></div></header>
+<header><div class="shell topbar"><a href="/" class="brand">🎬 Cine<span>API</span></a><a class="docs" href="/docs" target="_blank" rel="noopener noreferrer">📘 Abrir Swagger /docs</a></div></header>
 <main class="shell">
   <section class="hero" aria-label="Película destacada">
     <div class="hero-body"><div class="eyebrow">Película destacada · Ciencia ficción</div><h1>INTERESTELAR</h1><p>Explora el espacio y descubre una historia sobre el tiempo, la familia y el futuro de la humanidad.</p><div class="hero-meta"><b>★ 8.7 / 10</b><span>2014</span><span>Christopher Nolan</span></div></div>
@@ -140,7 +140,7 @@
 </main>
 <footer>Arquitectura Web · Práctica FastAPI · Datos consultados desde la API desplegada en Render</footer>
 <script>
-  const API_BASE_URL = 'https://aprendiendo-fastapi-1.onrender.com';
+  const API_BASE_URL = window.location.origin;
   const $ = id => document.getElementById(id);
   const icons = {"Interestelar":"🚀","Avatar":"🌌","Titanic":"🚢","Jurassic Park":"🦖","El Conjuro":"👻"};
   let selectedId = null;
