@@ -154,14 +154,11 @@ cargar_peliculas_iniciales()
 # Pagina principal
 @app.get('/', tags=['Inicio'])
 def home():
-    return HTMLResponse("""
-    <!DOCTYPE html>
-    <html lang="es">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport"
-              content="width=device-width, initial-scale=1.0">
-        <title>Aprendiendo FastAPI</title>
+    return FileResponse('index.html')
+
+
+# Inicio de sesion
+@app.post('/login', tags=['Autenticacion'])
 
         <style>
             body {
