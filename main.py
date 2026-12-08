@@ -1,6 +1,5 @@
-
 from fastapi import FastAPI, Path, Query, Request, HTTPException, Depends
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -155,61 +154,6 @@ cargar_peliculas_iniciales()
 @app.get('/', tags=['Inicio'])
 def home():
     return FileResponse('index.html')
-
-
-# Inicio de sesion
-@app.post('/login', tags=['Autenticacion'])
-
-        <style>
-            body {
-                background-color: #0f172a;
-                color: white;
-                font-family: Arial, sans-serif;
-                text-align: center;
-                padding: 80px 20px;
-            }
-
-            h1 {
-                color: #38bdf8;
-                font-size: 45px;
-            }
-
-            p {
-                color: #cbd5e1;
-                font-size: 18px;
-            }
-
-            a {
-                display: inline-block;
-                background-color: #0284c7;
-                color: white;
-                padding: 15px 25px;
-                margin: 10px;
-                border-radius: 8px;
-                text-decoration: none;
-            }
-
-            a:hover {
-                background-color: #0369a1;
-            }
-        </style>
-    </head>
-
-    <body>
-        <h1>Aprendiendo FastAPI</h1>
-
-        <h2>API de Peliculas con Pydantic</h2>
-
-        <p>
-            Proyecto de servicios web utilizando
-            Python, FastAPI y Pydantic.
-        </p>
-
-        <a href="/movies">Ver peliculas</a>
-        <a href="/docs">Swagger UI</a>
-    </body>
-    </html>
-    """)
 
 
 # Inicio de sesion
